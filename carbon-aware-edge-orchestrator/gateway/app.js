@@ -1,5 +1,6 @@
 const express = require("express");
 const axios = require("axios");
+const path = require("path");
 
 const app = express();
 const PORT = 3000;
@@ -37,7 +38,7 @@ app.get("/nodes", async (req, res) => {
       edgeNodes.map(async (node) => {
         try {
           const response = await axios.get(`${node.url}/metrics`, {
-            timeout: 3000,
+            timeout: 8000,
           });
 
           return {
@@ -87,6 +88,8 @@ app.post("/route", async (req, res) => {
     });
   }
 });
+
+app.use(express.static(path.join(__dirname, "..", "dashboard")));
 
 app.listen(PORT, () => {
   console.log(`API Gateway running on port ${PORT}`);
