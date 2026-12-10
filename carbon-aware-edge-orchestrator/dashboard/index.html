@@ -3,114 +3,152 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#09130f">
+    <meta name="theme-color" content="#04060b">
     <title>Carbon-aware Edge Orchestrator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <div class="page-shell">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Edge fabric dashboard home">
-          <span class="brand-mark" aria-hidden="true">C</span>
-          <span class="brand-name">carbon<span>/</span>edge</span>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" />
+            <circle cx="16" cy="9" r="2.6" />
+            <circle cx="9" cy="22" r="2.6" />
+            <circle cx="23" cy="22" r="2.6" />
+            <path d="M16 11.6v4.4M16 16l-5.4 4M16 16l5.4 4" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">Carbon-aware orchestrator</span>
+            <span class="brand-sub">Edge scheduling console</span>
+          </span>
         </a>
-        <div class="gateway-indicator">
-          <span class="status-dot" id="gateway-dot"></span>
-          <span>Gateway</span>
-          <strong id="gateway-status" aria-live="polite">Checking...</strong>
+
+        <div class="topbar-status">
+          <span class="pill" id="gateway-pill">
+            <span class="dot" id="gateway-dot"></span>
+            Gateway <strong id="gateway-status" aria-live="polite">Checking</strong>
+          </span>
+          <span class="pill pill-data" id="data-pill" hidden>
+            <span class="dot dot-blue"></span>
+            <strong id="data-source">Simulated data</strong>
+          </span>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main>
-        <section class="intro">
+    <main class="shell">
+      <section class="fleet" aria-labelledby="fleet-heading">
+        <div class="section-head">
           <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span> EDGE FABRIC / LIVE CONTROL</p>
-            <h1>Carbon-aware<br><span>edge orchestration.</span></h1>
-            <p class="intro-copy">Monitor edge capacity and dispatch a workload through the API gateway.</p>
+            <h1 id="fleet-heading">Edge fleet</h1>
+            <p class="lede">Live state of every node the scheduler can choose from.</p>
           </div>
-          <div class="intro-meta">
-            <span class="live-pulse"></span>
-            <span>Live telemetry</span>
-            <span class="meta-divider"></span>
-            <span>Auto-refreshes every 10 sec</span>
+          <div class="refresh">
+            <span class="updated" id="last-updated">Waiting for metrics</span>
+            <button class="button button-ghost" id="refresh-button" type="button">
+              <svg class="refresh-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3.2h-3.2" /></svg>
+              Refresh
+            </button>
           </div>
-        </section>
+        </div>
 
-        <section class="overview-grid" aria-label="Cluster overview">
-          <article class="overview-card">
-            <div class="card-topline"><span>EDGE NODES</span><span class="card-index">01</span></div>
-            <div class="overview-value"><strong id="healthy-count">--</strong><span id="node-count-total">/ 3 online</span></div>
-            <p>Connected compute endpoints</p>
-          </article>
-          <article class="overview-card">
-            <div class="card-topline"><span>AVERAGE CPU</span><span class="card-index">02</span></div>
-            <div class="overview-value"><strong id="average-cpu">--</strong><span>%</span></div>
-            <p>Across healthy edge nodes</p>
-          </article>
-          <article class="overview-card">
-            <div class="card-topline"><span>AVERAGE MEMORY</span><span class="card-index">03</span></div>
-            <div class="overview-value"><strong id="average-ram">--</strong><span>%</span></div>
-            <p>RAM utilization across the fabric</p>
-          </article>
-        </section>
-
-        <section class="section-block" aria-labelledby="nodes-heading">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">CAPACITY MONITOR</p>
-              <h2 id="nodes-heading">Edge node telemetry</h2>
-            </div>
-            <div class="section-actions">
-              <span class="updated-label" id="last-updated">Waiting for metrics</span>
-              <button class="button button-quiet" id="refresh-button" type="button">
-                <span class="refresh-icon" aria-hidden="true">↻</span> Refresh
-              </button>
-            </div>
+        <dl class="stats" aria-label="Fleet summary">
+          <div class="stat">
+            <dt>Online</dt>
+            <dd><span id="healthy-count">--</span><small id="node-count-total">of 3</small></dd>
           </div>
-          <div class="node-grid" id="node-grid" aria-live="polite">
-            <div class="empty-state">Connecting to edge nodes...</div>
+          <div class="stat">
+            <dt>Average CPU</dt>
+            <dd><span id="average-cpu">--</span><small>%</small></dd>
           </div>
-        </section>
+          <div class="stat">
+            <dt>Average memory</dt>
+            <dd><span id="average-ram">--</span><small>%</small></dd>
+          </div>
+          <div class="stat">
+            <dt>Average carbon</dt>
+            <dd><span id="average-carbon">--</span><small>gCO&#8322;e/kWh</small></dd>
+          </div>
+          <div class="stat">
+            <dt>Tasks queued</dt>
+            <dd><span id="total-queue">--</span></dd>
+          </div>
+        </dl>
 
-        <section class="section-block workload-section" aria-labelledby="workload-heading">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow">ON-DEMAND DISPATCH</p>
-              <h2 id="workload-heading">Run a workload</h2>
-            </div>
-            <span class="route-label"><span class="route-dot"></span> Routed through gateway to edge-a</span>
+        <div class="rack" id="node-grid" aria-live="polite">
+          <div class="empty-state">Connecting to edge nodes…</div>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="Dispatch and routing">
+        <form class="panel dispatch" id="workload-form">
+          <h2>Dispatch a workload</h2>
+          <p class="panel-copy">The gateway asks the scheduler for the best node right now, then sends the task there.</p>
+
+          <label class="field-label" for="task-input">Task</label>
+          <textarea id="task-input" name="task" rows="4" maxlength="500" required>Analyze incoming sensor batch</textarea>
+
+          <div class="dispatch-footer">
+            <p class="form-message" id="workload-message" role="status" aria-live="polite"></p>
+            <button class="button button-primary" id="run-button" type="submit">
+              <span class="button-label">Run workload</span>
+            </button>
+          </div>
+        </form>
+
+        <section class="panel decision" id="result-panel" aria-labelledby="decision-heading" aria-live="polite">
+          <div class="decision-head">
+            <h2 id="decision-heading">Routing decision</h2>
+            <span class="decided-by" id="decided-by" hidden></span>
           </div>
 
-          <div class="workload-layout">
-            <form class="workload-panel" id="workload-form">
-              <label for="task-input">Workload description</label>
-              <textarea id="task-input" name="task" rows="3" maxlength="500" required>Analyze incoming workload</textarea>
-              <div class="form-footer">
-                <p>The gateway forwards this task to the selected edge node.</p>
-                <button class="button button-primary" id="run-button" type="submit">
-                  <span>Run workload</span><span aria-hidden="true">↗</span>
-                </button>
+          <div class="decision-empty" id="decision-empty">
+            <p>Run a workload to see which node the scheduler picks and why.</p>
+          </div>
+
+          <div class="decision-body" id="decision-body" hidden>
+            <div class="verdict">
+              <div class="verdict-main">
+                <p class="verdict-label">Sent to</p>
+                <p class="verdict-node" id="result-title">--</p>
               </div>
-              <p class="form-message" id="workload-message" role="status" aria-live="polite"></p>
-            </form>
+              <dl class="verdict-facts">
+                <div><dt>Green Score</dt><dd id="fact-score">--</dd></div>
+                <div><dt>Response time</dt><dd id="fact-latency">--</dd></div>
+                <div><dt>Nodes compared</dt><dd id="fact-compared">--</dd></div>
+              </dl>
+            </div>
 
-            <aside class="result-panel" id="result-panel">
-              <div class="result-heading">
-                <span class="result-icon" aria-hidden="true">↳</span>
-                <div><p class="eyebrow">LATEST DISPATCH</p><h3 id="result-title">Ready when you are</h3></div>
-              </div>
-              <p class="result-description" id="result-description">Submit a workload to see the selected node, response time, and result.</p>
-              <pre class="result-output" id="result-output" hidden></pre>
-            </aside>
+            <p class="reason" id="result-description"></p>
+
+            <div class="decision-block">
+              <h3>Ranking <span class="hint">Higher score is better</span></h3>
+              <ol class="ranking" id="ranking-list"></ol>
+            </div>
+
+            <div class="decision-block" id="breakdown-block">
+              <h3>Cost by factor for the chosen node <span class="hint">Lower is better</span></h3>
+              <ul class="breakdown" id="breakdown-list"></ul>
+            </div>
+
+            <ul class="notes" id="decision-notes"></ul>
+
+            <details class="raw">
+              <summary>Raw response</summary>
+              <pre id="result-output"></pre>
+            </details>
           </div>
         </section>
-      </main>
+      </section>
+    </main>
 
-      <footer class="footer">
-        <span>CARBON-AWARE EDGE CLOUD ENGINE</span>
-        <span>LOCAL CONTROL PLANE <i></i></span>
-      </footer>
-    </div>
+    <footer class="shell footer">
+      <p>Values marked simulated are generated for development. Green Score ranks nodes; it is not a measurement of emissions.</p>
+    </footer>
   </body>
 </html>
